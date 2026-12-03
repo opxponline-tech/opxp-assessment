@@ -1,0 +1,20 @@
+{
+  "name": "opxp-assessment",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free trading card collection assessment for OPXP Online",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev . --compatibility-date=2024-11-01",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node -e \"console.log('Static site, no build step required')\"",
+    "deploy": "wrangler pages deploy . --project-name opxp-assessment"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241106.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.9",
+    "wrangler": "^3.90.0"
+  }
+}
