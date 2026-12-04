@@ -331,7 +331,9 @@ export function validateAssessment(
     errors.form = "The submission could not be accepted. Reload the page and try again.";
   } else {
     const elapsed = now - startedAt;
-    if (elapsed >= 0 && elapsed < MIN_FORM_MILLISECONDS) {
+    if (elapsed < -5 * 60 * 1000) {
+      errors.form = "The submission could not be accepted. Reload the page and try again.";
+    } else if (elapsed >= 0 && elapsed < MIN_FORM_MILLISECONDS) {
       errors.form = "The submission could not be accepted. Reload the page and try again.";
     }
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { handleAssessmentPost } from "../functions/api/assessment";
+import { handleAssessmentPost, readLimitedBody } from "../functions/api/assessment";
 import type { SendEmailParams } from "../functions/_lib/resend";
 
 const NOW = Date.UTC(2026, 11, 3, 15, 0, 0);
@@ -55,6 +55,39 @@ const env = {
   PUBLIC_SITE_URL: "https://assessment.opxp.online",
 };
 
+describe("readLimitedBody", () => {
+  function streamRequest(chunks: Uint8Array[]): Request {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const chunk of chunks) controller.enqueue(chunk);
+        controller.close();
+      },
+    });
+    return new Request("https://assessment.opxp.online/api/assessment", {
+      method: "POST",
+      body,
+      duplex: "half",
+    } as unknown as RequestInit);
+  }
+
+  it("reads a body under the limit", async () => {
+    const result = await readLimitedBody(
+      streamRequest([new Uint8Array([1, 2]), new Uint8Array([3])]),
+      10,
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(Array.from(result.bytes)).toEqual([1, 2, 3]);
+  });
+
+  it("rejects a body over the limit", async () => {
+    const result = await readLimitedBody(
+      streamRequest([new Uint8Array(6), new Uint8Array(6)]),
+      10,
+    );
+    expect(result).toEqual({ ok: false, reason: "oversized" });
+  });
+});
+
 describe("POST /api/assessment", () => {
   it("rejects unsupported methods", async () => {
     const response = await handleAssessmentPost(
@@ -109,6 +142,32 @@ describe("POST /api/assessment", () => {
     });
 
     expect(response.status).toBe(400);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("rejects files whose content does not match the image type", async () => {
+    const form = buildForm();
+    form.delete("photos");
+    form.append(
+      "photos",
+      new File([new TextEncoder().encode("not an image")], "fake.jpg", {
+        type: "image/jpeg",
+      }),
+    );
+    const sendEmail = vi.fn();
+
+    const response = await handleAssessmentPost(postRequest(form), env, {
+      now: () => NOW,
+      sendEmail,
+    });
+    const body = (await response.json()) as {
+      ok: boolean;
+      errors: Record<string, string>;
+    };
+
+    expect(response.status).toBe(400);
+    expect(body.ok).toBe(false);
+    expect(body.errors.photos).toBeTruthy();
     expect(sendEmail).not.toHaveBeenCalled();
   });
 

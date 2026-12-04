@@ -85,6 +85,69 @@ export function isAllowedPhotoType(type: unknown): boolean {
   );
 }
 
+const HEIF_BRANDS = new Set([
+  "heic",
+  "heif",
+  "heix",
+  "hevc",
+  "hevx",
+  "heim",
+  "heis",
+  "hevm",
+  "hevs",
+  "mif1",
+  "msf1",
+]);
+
+function ascii(bytes: Uint8Array, start: number, length: number): string {
+  return String.fromCharCode(...bytes.subarray(start, start + length));
+}
+
+/**
+ * Confirms that the file signature matches the declared image type. This keeps
+ * arbitrary files from being forwarded as photo attachments.
+ */
+export function isAllowedPhotoContent(
+  buffer: ArrayBuffer | Uint8Array,
+  type: unknown,
+): boolean {
+  if (typeof type !== "string") return false;
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  const mime = type.toLowerCase().split(";")[0]?.trim() ?? "";
+
+  if (mime === "image/jpeg") {
+    return (
+      bytes.length >= 3 &&
+      bytes[0] === 0xff &&
+      bytes[1] === 0xd8 &&
+      bytes[2] === 0xff
+    );
+  }
+
+  if (mime === "image/png") {
+    const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    return signature.every((value, index) => bytes[index] === value);
+  }
+
+  if (mime === "image/webp") {
+    return (
+      bytes.length >= 12 &&
+      ascii(bytes, 0, 4) === "RIFF" &&
+      ascii(bytes, 8, 4) === "WEBP"
+    );
+  }
+
+  if (mime === "image/heic" || mime === "image/heif") {
+    return (
+      bytes.length >= 12 &&
+      ascii(bytes, 4, 4) === "ftyp" &&
+      HEIF_BRANDS.has(ascii(bytes, 8, 4))
+    );
+  }
+
+  return false;
+}
+
 /** Formats bytes for a human-readable email line. */
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "0 B";

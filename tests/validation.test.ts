@@ -126,6 +126,14 @@ describe("validateAssessment", () => {
     expect(validate({ formStartedAt: "" }).ok).toBe(false);
   });
 
+  it("rejects a form start time far in the future", () => {
+    const result = validate({
+      formStartedAt: String(NOW + 10 * 60 * 1000),
+    });
+    expect(result.ok).toBe(false);
+    expect(result.errors.form).toBeTruthy();
+  });
+
   it("rejects too many photos", () => {
     const photos = Array.from({ length: MAX_PHOTOS + 1 }, (_, index) => ({
       name: `photo-${index}.jpg`,

@@ -5,7 +5,7 @@ import {
   type AssessmentInput,
   type PhotoMeta,
 } from "../_lib/validation";
-import { sanitizeFilename } from "../_lib/sanitize";
+import { isAllowedPhotoContent, sanitizeFilename } from "../_lib/sanitize";
 import {
   buildAssessmentEmail,
   sendAssessmentEmail,
@@ -55,6 +55,47 @@ function toBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
+type LimitedBody =
+  | { ok: true; bytes: Uint8Array }
+  | { ok: false; reason: "missing" | "oversized" };
+
+export async function readLimitedBody(
+  request: Request,
+  limit: number,
+): Promise<LimitedBody> {
+  const stream = request.body;
+  if (!stream) return { ok: false, reason: "missing" };
+
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > limit) {
+        await reader.cancel().catch(() => {});
+        return { ok: false, reason: "oversized" };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, reason: "missing" };
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return { ok: true, bytes };
+}
+
 function apiBaseUrl(request: Request, env: ResendEnv): string {
   const configured = env.PUBLIC_SITE_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");
@@ -81,7 +122,8 @@ export async function handleAssessmentPost(
   }
 
   const contentType = request.headers.get("content-type") ?? "";
-  if (!contentType.toLowerCase().includes("multipart/form-data")) {
+  const mime = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+  if (mime !== "multipart/form-data" || !/;\s*boundary=/i.test(contentType)) {
     return jsonResponse(
       {
         ok: false,
@@ -103,9 +145,31 @@ export async function handleAssessmentPost(
     );
   }
 
+  const limited = await readLimitedBody(request, MAX_REQUEST_BYTES);
+  if (!limited.ok) {
+    if (limited.reason === "oversized") {
+      return jsonResponse(
+        {
+          ok: false,
+          message:
+            "The submission is too large. Reduce the number or size of photos and try again.",
+        },
+        413,
+      );
+    }
+    return jsonResponse(
+      { ok: false, message: "The submission could not be read. Try again." },
+      400,
+    );
+  }
+
   let form: FormData;
   try {
-    form = await request.formData();
+    form = await new Request("https://assessment.invalid/", {
+      method: "POST",
+      headers: { "content-type": contentType },
+      body: limited.bytes.buffer as ArrayBuffer,
+    }).formData();
   } catch {
     return jsonResponse(
       { ok: false, message: "The submission could not be read. Try again." },
@@ -178,6 +242,20 @@ export async function handleAssessmentPost(
   try {
     for (const file of uploaded) {
       const buffer = await file.arrayBuffer();
+      if (!isAllowedPhotoContent(buffer, file.type)) {
+        return jsonResponse(
+          {
+            ok: false,
+            errors: {
+              photos:
+                "One or more files are not valid JPEG, PNG, WebP, HEIC, or HEIF photos.",
+            },
+            message:
+              "Please add original photos and try again. Renaming another file type to an image extension will not work.",
+          },
+          400,
+        );
+      }
       attachments.push({
         filename: sanitizeFilename(file.name),
         content: toBase64(buffer),

@@ -73,10 +73,10 @@ The email includes every submitted field, conditional professional or inherited-
 
 - Same-origin form submission; no API keys in client code.
 - Hidden honeypot field named `website`.
-- Hidden `form_started_at` timestamp; submissions under two seconds are rejected.
-- Maximum request body of 20 MB plus a small multipart allowance.
+- Hidden `form_started_at` timestamp; submissions under two seconds are rejected, and timestamps more than five minutes in the future are rejected.
+- The request body is read through a hard 21 MB byte cap before multipart parsing, so a missing or forged `Content-Length` header cannot bypass the limit.
 - Maximum 12 photos, 8 MB each, 20 MB total.
-- MIME allowlist: JPEG, PNG, WebP, HEIC, HEIF.
+- MIME allowlist and file-signature checks for JPEG, PNG, WebP, HEIC, and HEIF. Renaming another file type to an image extension is rejected.
 - Server-side required-field validation independent of the browser.
 - HTML escaping before email composition; filenames stripped of paths and unsafe characters.
 - Generic public error messages that do not expose provider or server details.
