@@ -50,7 +50,7 @@ This file lists open questions for qualified review. It is not legal advice. The
 
 ## Operations
 
-- Confirm the legal business name to replace `[OPXP LEGAL BUSINESS NAME, TO BE CONFIRMED]`.
+- Confirmed: the legal business name is **OPXP Online**, operated as a sole proprietorship. The privacy page now states this. Confirm that a sole proprietorship is the intended contracting entity for collection purchases.
 - Confirm the assessment email and phone published on the site.
 - Confirm who is authorized to make offers and sign purchase agreements.
 - Confirm insurance, storage, and transport practices for collections reviewed in person.

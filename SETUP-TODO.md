@@ -10,12 +10,16 @@ Only items that require the owner, an account holder, or qualified review. Code,
 - [x] `RESEND_API_KEY`, `ASSESSMENT_TO_EMAIL`, and `ASSESSMENT_FROM_EMAIL` configured as Cloudflare secrets.
 - [x] `opxp.online` verified in Resend with the Return-Path and tracking DNS records.
 - [x] Live submission accepted by the endpoint (HTTP 200) and received by email with an attachment.
+- [x] Legal business name confirmed as `OPXP Online`, a sole proprietorship. `privacy.html` now states this.
+- [x] Resale license already held. No new business registration is needed.
+- [x] Cross-linking added between `opxp.online`, the arbitrage desk, and the assessment site.
 
 ## Contact and business identity
 
 - [ ] Confirm the assessment inbox. The site currently uses `assessment@opxp.online`.
 - [ ] Confirm the assessment phone. The site currently uses `(443) 888-5054` from the public OPXP site.
-- [ ] Confirm the legal business name for the privacy page and purchase documents. `privacy.html` currently contains `[OPXP LEGAL BUSINESS NAME, TO BE CONFIRMED]`.
+- [x] Legal business name confirmed: `OPXP Online`, a sole proprietorship. No placeholder remains in `privacy.html`.
+- [x] Resale license confirmed as already held. It should be shared with counsel for the resale-certificate review.
 - [ ] Confirm the service territory wording. The site says Baltimore County, Maryland and nearby areas.
 - [ ] Confirm that a one-business-day response target is realistic for current capacity.
 
@@ -37,7 +41,7 @@ Only items that require the owner, an account holder, or qualified review. Code,
 - [ ] Send a live submission with several real photos and confirm every attachment opens correctly.
 - [ ] Test the form on a real phone, including the photo picker and HEIC files.
 - [ ] Temporarily use an invalid `RESEND_API_KEY` in a preview environment and confirm the browser shows the failure message while preserving the form and selected photos. Restore the valid key.
-- [ ] Decide whether to link the assessment service from `opxp.online`.
+- [x] Linked the assessment service from `opxp.online` and from the arbitrage desk. The assessment footer links back to the main site.
 - [ ] Decide whether to add analytics or a Meta Pixel. None is included by default. If added, update the privacy notice, CSP, and consent approach first.
 - [ ] Consider a Cloudflare WAF rate-limit rule or Turnstile for the submission endpoint after launch. Not required for the MVP.
 
