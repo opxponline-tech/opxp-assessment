@@ -1,6 +1,15 @@
 # Setup TODO
 
-Only items that require the owner, an account holder, or qualified review. Code and deployment preparation are otherwise complete in this repository.
+Only items that require the owner, an account holder, or qualified review. Code, deployment, DNS, and a live email test are otherwise complete.
+
+## Completed
+
+- [x] GitHub repository created at `opxponline-tech/opxp-assessment` (public, `main`).
+- [x] Cloudflare Pages project `opxp-assessment` created and deployed.
+- [x] `assessment.opxp.online` CNAME attached and serving over HTTPS.
+- [x] `RESEND_API_KEY`, `ASSESSMENT_TO_EMAIL`, and `ASSESSMENT_FROM_EMAIL` configured as Cloudflare secrets.
+- [x] `opxp.online` verified in Resend with the Return-Path and tracking DNS records.
+- [x] Live submission accepted by the endpoint (HTTP 200) and received by email with an attachment.
 
 ## Contact and business identity
 
@@ -22,38 +31,12 @@ Only items that require the owner, an account holder, or qualified review. Code 
 - [ ] Confirm whether the contact-permission language is sufficient for email, phone, and text outreach in the states served.
 - [ ] Decide whether the privacy page needs an effective date other than the current draft date.
 
-## Cloudflare Pages
+## Resend and launch checks
 
-- [ ] Create or connect the `opxp-assessment` Cloudflare Pages project to the new repository.
-- [ ] Use framework preset None, empty build command, output directory repository root, production branch `main`.
-- [ ] Add `RESEND_API_KEY` as a secret.
-- [ ] Add `ASSESSMENT_TO_EMAIL` as a secret or encrypted variable.
-- [ ] Add `ASSESSMENT_FROM_EMAIL` as a secret or encrypted variable.
-- [ ] Optionally add `PUBLIC_SITE_URL`.
-- [ ] Confirm the `functions/` directory is detected and `/api/assessment` responds.
-- [ ] Deploy and record the `*.pages.dev` preview URL.
-
-## Resend
-
-- [ ] Create the Resend account or use the existing one.
-- [ ] Verify the `opxp.online` sending domain (SPF and DKIM records as Resend instructs).
-- [ ] Confirm the sender address, recommended `assessment@opxp.online`, is accepted by Resend.
-- [ ] Confirm the Resend plan's attachment limits cover a 20 MB submission plus encoding overhead.
-- [ ] Send a real submission with several photos and confirm delivery, attachments, and reply-to behavior.
-
-## Domain and DNS
-
-- [ ] Attach `assessment.opxp.online` to the Pages project.
-- [ ] Create the required DNS record in the `opxp.online` zone.
-- [ ] Confirm HTTPS is active before relying on the HSTS header in `_headers`.
-- [ ] Update `sitemap.xml`, the canonical URL, and Open Graph URLs if the final domain differs.
-
-## Launch checks
-
-- [ ] Send a live submission through the deployed form and verify the email and every attached photo arrive.
-- [ ] Temporarily use an invalid `RESEND_API_KEY` and confirm the browser shows the failure message while preserving the form and selected photos.
-- [ ] Restore the valid key.
+- [ ] Confirm the Resend plan's attachment limits cover a realistic 20 MB submission plus encoding overhead.
+- [ ] Send a live submission with several real photos and confirm every attachment opens correctly.
 - [ ] Test the form on a real phone, including the photo picker and HEIC files.
+- [ ] Temporarily use an invalid `RESEND_API_KEY` in a preview environment and confirm the browser shows the failure message while preserving the form and selected photos. Restore the valid key.
 - [ ] Decide whether to link the assessment service from `opxp.online`.
 - [ ] Decide whether to add analytics or a Meta Pixel. None is included by default. If added, update the privacy notice, CSP, and consent approach first.
 - [ ] Consider a Cloudflare WAF rate-limit rule or Turnstile for the submission endpoint after launch. Not required for the MVP.
