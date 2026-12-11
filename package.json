@@ -12,7 +12,7 @@
     "deploy": "wrangler pages deploy . --project-name opxp-assessment"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261202.1",
+    "@cloudflare/workers-types": "^5.20261207.1",
     "typescript": "^5.6.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.171.0"
